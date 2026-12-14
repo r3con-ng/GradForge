@@ -7,3 +7,6 @@ dist/
 build/
 *.egg-info/
 graph.json
+.coverage
+htmlcov/
+.mypy_cache/

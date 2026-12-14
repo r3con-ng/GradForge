@@ -1,0 +1,41 @@
+# Changelog
+
+All notable GradForge changes are documented here. Versions follow [Semantic Versioning](https://semver.org/): patch releases fix defects, minor releases add backward-compatible capabilities, and major releases may introduce breaking changes.
+
+## [0.2.0] - 2026-12-14
+
+### Added
+- Central finite-difference gradient checker with per-parameter diagnostics.
+- Optional PyTorch reference tests through the `reference` extra.
+- JSON export of real computation graphs and browser-side graph import.
+- Graph layout, node inspection, value/gradient display, and local JSON loading.
+
+### Improved
+- Gradient-check validation and safe restoration of parameter values.
+- Documentation for gradient checking and graph visualization.
+- Test coverage for numerical gradients, invalid inputs, and restoration on errors.
+
+### Validation
+- 15 tests passed; 1 optional PyTorch test module skipped because PyTorch was not installed.
+- Ruff checks and JavaScript syntax check passed.
+- Real graph JSON export and gradient-check smoke tests passed.
+
+## [0.1.0] - 2026-12-14
+
+### Added
+- Scalar reverse-mode automatic differentiation engine.
+- Iterative topological graph traversal.
+- Arithmetic, power, exponential, logarithm, ReLU, tanh, and sigmoid operations.
+- Neuron, Layer, MLP, and Sequential building blocks.
+- SGD, Momentum, and Adam optimizers.
+- Mean-squared-error and binary-cross-entropy losses.
+- Initial browser-based computation graph visualizer.
+- XOR training example, pytest suite, Ruff configuration, and GitHub Actions CI.
+
+### Validation
+- 11 tests passed.
+- Ruff checks passed.
+- XOR example trained to the expected classification outputs.
+
+[0.2.0]: https://github.com/r3con-ng/GradForge/releases/tag/v0.2.0
+[0.1.0]: https://github.com/r3con-ng/GradForge/releases/tag/v0.1.0

@@ -3,7 +3,7 @@
 
 GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, and neural-network training through a compact scalar engine. Inspired by the teaching approach of [Karpathy's Micrograd](https://github.com/karpathy/micrograd), this is an independent implementation with its own code and expanded learning path.
 
-> v0.2.0 · Gradient Intelligence · Scalar engine
+> **Latest release: v0.2.0 — Gradient Intelligence** · [Release notes](https://github.com/r3con-ng/GradForge/releases/tag/v0.2.0) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## Highlights
 - Iterative topological traversal instead of recursive graph walking
@@ -51,7 +51,7 @@ from gradforge import Value, check_gradients
 x, y = Value(1.7), Value(-0.8)
 report = check_gradients(lambda: (x * y + x**2).tanh(), [x, y])
 print(report["passed"], report["max_absolute_error"])
-``
+```
 The objective must rebuild and return a scalar `Value`. Parameter values are restored after the check.
 
 ## Train
@@ -89,15 +89,9 @@ Open `visualizer/index.html` in a browser and select **Load graph JSON**. The vi
 - `visualizer/` — browser-based graph explorer
 - `tests/` — unit and optional PyTorch reference tests
 - `examples/` — runnable experiments
+- `docs/releases/` — release-specific notes
 
-## Roadmap
-- [x] Scalar autograd, iterative graph traversal, common math ops
-- [x] Neural modules, seeded initialization, optimizers, losses
-- [x] Numerical gradient checker
-- [x] Optional PyTorch reference tests
-- [x] Visualizer imports actual Python graph JSON
-- [ ] Step-by-step backward propagation playback
-- [ ] Dataset utilities, metrics, checkpoints, benchmarks
-- [ ] Experimental tensor support
+## Version history
+See [the version history](docs/version-history.md) for how each release builds on the previous one, [CHANGELOG.md](CHANGELOG.md) for detailed changes, and [ROADMAP.md](ROADMAP.md) for planned milestones. Older versions are preserved as Git tags and GitHub Releases.
 
 Core runtime uses only Python's standard library. Each Value represents one scalar; no tensor broadcasting or GPU support in v0.2. Micrograd is conceptual inspiration; GradForge is independently implemented and not affiliated with Andrej Karpathy. MIT License.
