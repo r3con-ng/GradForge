@@ -1,6 +1,20 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GradForge · Graph Explorer</title><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="brand"><b>G</b><span><strong>GradForge</strong><small>COMPUTATION GRAPH EXPLORER</small></span></div><small class="status">● LOCAL DEMO</small></header>
-<main><section class="intro"><p>LEARN THE CHAIN RULE</p><h1>See how a gradient <em>flows.</em></h1><span>Explore a computation graph and inspect forward values alongside backward gradients.</span></section>
-<section class="panel"><div class="bar"><div><b>Computation graph</b><small id="count">Sample · 6 nodes</small></div><button id="reset">Reset view</button></div><div class="canvas"><svg id="graph" viewBox="0 0 900 430" role="img" aria-label="Interactive computation graph"></svg></div><div class="legend">● Input　 ● Operation　 ● Output <span>Select a node to inspect it</span></div></section>
-<section class="panel inspector"><div><small>NODE INSPECTOR</small><h2 id="name">Select a node</h2><p id="description">Click a graph node to inspect its role.</p></div><div class="metrics"><div><small>FORWARD VALUE</small><b id="value">—</b></div><div><small>BACKWARD GRADIENT</small><b id="gradient">—</b></div><div><small>OPERATION</small><b id="op">—</b></div></div></section><section class="note"><b>Learning note</b><p>Backpropagation applies the chain rule from the output toward each input. A node's gradient measures how sensitive the final result is to a small change at that node.</p></section></main><footer>GRADFORGE · EDUCATIONAL AUTODIFF · BUILT FROM FIRST PRINCIPLES</footer><script src="app.js"></script></body></html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GradForge · Graph Explorer</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><b>G</b><span><strong>GradForge</strong><small>COMPUTATION GRAPH EXPLORER</small></span></div><small class="status">● LOCAL VISUALIZER</small></header>
+<main>
+<section class="intro"><p>LEARN THE CHAIN RULE</p><h1>See how a gradient <em>flows.</em></h1><span>Load a graph exported by the Python engine, then inspect each node's forward value and backward gradient.</span></section>
+<section class="panel">
+ <div class="bar"><div><b>Computation graph</b><small id="count">Sample graph · 6 nodes</small></div><div class="actions"><label class="upload" for="graph-file">Load graph JSON</label><input id="graph-file" type="file" accept=".json,application/json"><button id="sample">Sample</button></div></div>
+ <div id="error" role="alert"></div><div class="canvas"><svg id="graph" viewBox="0 0 1000 520" role="img" aria-label="Interactive computation graph"></svg></div>
+ <div class="legend"><span>● Input　 ● Operation　 ● Output</span><span>Select a node to inspect it</span></div>
+</section>
+<section class="panel inspector"><div><small>NODE INSPECTOR</small><h2 id="name">Select a node</h2><p id="description">Choose a node in the graph.</p></div><div class="metrics"><div><small>FORWARD VALUE</small><b id="value">—</b></div><div><small>BACKWARD GRADIENT</small><b id="gradient">—</b></div><div><small>OPERATION</small><b id="op">—</b></div></div></section>
+<section class="note"><b>How to export a real graph</b><pre>from gradforge import Value
+x, y = Value(2, label="x"), Value(3, label="y")
+out = (x * y + x) ** 2
+out.backward()
+open("graph.json", "w").write(out.to_json())</pre><p>Then choose <strong>Load graph JSON</strong> above. The visualizer runs entirely in your browser; the JSON file stays on your device.</p></section>
+</main><footer>GRADFORGE · EDUCATIONAL AUTODIFF · BUILT FROM FIRST PRINCIPLES</footer><script src="app.js"></script>
+</body></html>

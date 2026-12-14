@@ -3,7 +3,7 @@
 
 GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, and neural-network training through a compact scalar engine. Inspired by the teaching approach of [Karpathy's Micrograd](https://github.com/karpathy/micrograd), this is an independent implementation with its own code and expanded learning path.
 
-> v0.1.0 · Early educational release · Scalar engine
+> v0.2.0 · Gradient Intelligence · Scalar engine
 
 ## Highlights
 - Iterative topological traversal instead of recursive graph walking
@@ -11,7 +11,10 @@ GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, an
 - Explicit gradient reset and neural-layer dimension validation
 - Reproducible seeded initialization
 - SGD, Momentum, Adam, MSE, binary cross entropy
-- Tests and a runnable XOR example
+- Central finite-difference gradient checker
+- Optional PyTorch reference tests
+- Export real computation graphs to JSON and inspect them in the browser
+- Test suite, XOR training example, and GitHub Actions CI
 
 This is an educational project, not a replacement for PyTorch, JAX, or TensorFlow.
 
@@ -25,6 +28,11 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 ```
+Optional PyTorch reference checks:
+```bash
+pip install -e ".[dev,reference]"
+pytest tests/test_torch_reference.py
+```
 
 ## Quick start
 ```python
@@ -36,40 +44,60 @@ loss.backward()
 print(loss.data, x.grad, y.grad)
 ```
 
+## Gradient checking
+Use central finite differences to independently validate the gradients produced by autodiff:
+```python
+from gradforge import Value, check_gradients
+x, y = Value(1.7), Value(-0.8)
+report = check_gradients(lambda: (x * y + x**2).tanh(), [x, y])
+print(report["passed"], report["max_absolute_error"])
+``
+The objective must rebuild and return a scalar `Value`. Parameter values are restored after the check.
+
 ## Train
 ```python
 from gradforge import MLP, Adam
 from gradforge.losses import mse
-
 model = MLP(2, [4, 1], seed=7)
-opt = Adam(model.parameters(), lr=0.01)
-loss = mse(model([0.5, -0.2]), [1.0])
-opt.zero_grad()
+optimizer = Adam(model.parameters(), lr=.01)
+loss = mse(model([.5, -.2]), [1.0])
+optimizer.zero_grad()
 loss.backward()
-opt.step()
+optimizer.step()
 ```
 Run `python examples/xor.py`.
 
-## Graph export
+## Visualize an actual graph
+Create a JSON graph export:
 ```python
 from gradforge import Value
 
 x, y = Value(2, label="x"), Value(3, label="y")
 out = (x * y + x) ** 2
 out.backward()
-open("graph.json", "w").write(out.to_json())
+with open("graph.json", "w") as file:
+    file.write(out.to_json())
 ```
+Open `visualizer/index.html` in a browser and select **Load graph JSON**. The visualizer lays out the exported DAG, displays values and gradients, and lets you inspect nodes. The JSON remains local to your browser.
 
 ## Layout
-`gradforge/engine.py` autograd · `nn.py` neural modules · `optim.py` optimizers · `losses.py` losses · `tests/` tests · `examples/` runnable examples.
+- `gradforge/engine.py` — scalar autograd engine and graph export
+- `gradforge/gradcheck.py` — numerical gradient checker
+- `gradforge/nn.py` — neural modules
+- `gradforge/optim.py` — optimizers
+- `gradforge/losses.py` — loss functions
+- `visualizer/` — browser-based graph explorer
+- `tests/` — unit and optional PyTorch reference tests
+- `examples/` — runnable experiments
 
 ## Roadmap
 - [x] Scalar autograd, iterative graph traversal, common math ops
 - [x] Neural modules, seeded initialization, optimizers, losses
-- [x] Initial tests and XOR example
-- [ ] Finite-difference gradient checker and PyTorch reference tests
-- [ ] Interactive JSON graph import and chain-rule step-through
+- [x] Numerical gradient checker
+- [x] Optional PyTorch reference tests
+- [x] Visualizer imports actual Python graph JSON
+- [ ] Step-by-step backward propagation playback
 - [ ] Dataset utilities, metrics, checkpoints, benchmarks
 - [ ] Experimental tensor support
 
-Core runtime uses only Python's standard library. Each Value represents one scalar; no tensor broadcasting or GPU support in v0.1. Micrograd is conceptual inspiration; GradForge is independently implemented and not affiliated with Andrej Karpathy. MIT License.
+Core runtime uses only Python's standard library. Each Value represents one scalar; no tensor broadcasting or GPU support in v0.2. Micrograd is conceptual inspiration; GradForge is independently implemented and not affiliated with Andrej Karpathy. MIT License.
