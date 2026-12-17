@@ -11,12 +11,13 @@ function el(tag, attrs = {}) {
   return node;
 }
 function sampleGraph() {
+  // For (x * y + x)^2, x receives gradients through both * and +.
   return {
     root: "out",
     nodes: [
-      {id:"x",label:"x",data:2,grad:28,op:"input"},
-      {id:"y",label:"y",data:3,grad:16,op:"input"},
-      {id:"mul",label:"*",data:6,grad:8,op:"*"},
+      {id:"x",label:"x",data:2,grad:64,op:"input"},
+      {id:"y",label:"y",data:3,grad:32,op:"input"},
+      {id:"mul",label:"*",data:6,grad:16,op:"*"},
       {id:"sum",label:"+",data:8,grad:16,op:"+"},
       {id:"out",label:"square",data:64,grad:1,op:"**2"}
     ],
