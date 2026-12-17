@@ -19,7 +19,7 @@ class Value:
             raise TypeError("Value data must be numeric")
         self.data, self.grad = float(data), 0.0
         self._prev, self._op, self.label = tuple(_children), _op, label
-        self._backward = lambda: None
+        self._backward = lambda record=None: None
 
     def __repr__(self):
         return f"Value(data={self.data:.6g}, grad={self.grad:.6g})"
@@ -28,13 +28,23 @@ class Value:
     def _c(x):
         return x if isinstance(x, Value) else Value(x)
 
+    def _apply_grad(self, slot, local, record=None, *, contribution=None):
+        """Accumulate one operand's contribution, optionally recording the actual update."""
+        operand = self._prev[slot]
+        before = operand.grad
+        if contribution is None:
+            contribution = local * self.grad
+        operand.grad += contribution
+        if record is not None:
+            record(slot, local, contribution, before, operand.grad)
+
     def __add__(self, x):
         x = self._c(x)
         o = Value(self.data + x.data, (self, x), "+")
 
-        def b():
-            self.grad += o.grad
-            x.grad += o.grad
+        def b(record=None):
+            o._apply_grad(0, 1.0, record)
+            o._apply_grad(1, 1.0, record)
 
         o._backward = b
         return o
@@ -54,9 +64,9 @@ class Value:
         x = self._c(x)
         o = Value(self.data * x.data, (self, x), "*")
 
-        def b():
-            self.grad += x.data * o.grad
-            x.grad += self.data * o.grad
+        def b(record=None):
+            o._apply_grad(0, x.data, record)
+            o._apply_grad(1, self.data, record)
 
         o._backward = b
         return o
@@ -77,32 +87,34 @@ class Value:
             raise TypeError("Exponent must be a real scalar")
         p = float(p)
         o = Value(self.data**p, (self,), f"**{p:g}")
-        o._backward = lambda: setattr(self, "grad", self.grad + p * self.data ** (p - 1) * o.grad)
+        o._backward = lambda record=None: o._apply_grad(0, p * self.data ** (p - 1), record)
         return o
 
     def exp(self):
         o = Value(math.exp(self.data), (self,), "exp")
-        o._backward = lambda: setattr(self, "grad", self.grad + o.data * o.grad)
+        o._backward = lambda record=None: o._apply_grad(0, o.data, record)
         return o
 
     def log(self):
         if self.data <= 0:
             raise ValueError("log requires a positive value")
         o = Value(math.log(self.data), (self,), "log")
-        o._backward = lambda: setattr(self, "grad", self.grad + o.grad / self.data)
+        o._backward = lambda record=None: o._apply_grad(
+            0, 1.0 / self.data, record, contribution=o.grad / self.data
+        )
         return o
 
     def relu(self):
         o = Value(max(0, self.data), (self,), "ReLU")
-        o._backward = lambda: setattr(
-            self, "grad", self.grad + (1.0 if self.data > 0 else 0.0) * o.grad
+        o._backward = lambda record=None: o._apply_grad(
+            0, 1.0 if self.data > 0 else 0.0, record
         )
         return o
 
     def tanh(self):
         t = math.tanh(self.data)
         o = Value(t, (self,), "tanh")
-        o._backward = lambda: setattr(self, "grad", self.grad + (1 - t * t) * o.grad)
+        o._backward = lambda record=None: o._apply_grad(0, 1 - t * t, record)
         return o
 
     def sigmoid(self):
@@ -113,11 +125,11 @@ class Value:
             z = math.exp(self.data)
             s = z / (1 + z)
         o = Value(s, (self,), "sigmoid")
-        o._backward = lambda: setattr(self, "grad", self.grad + s * (1 - s) * o.grad)
+        o._backward = lambda record=None: o._apply_grad(0, s * (1 - s), record)
         return o
 
-    def backward(self, *, reset=True):
-        """Iterative reverse-mode pass; graph gradients reset by default."""
+    def _topological_order(self):
+        """Return inputs before consumers, with operand order breaking ties."""
         topo = []
         seen = set()
         stack = [(self, False)]
@@ -133,12 +145,27 @@ class Value:
             for c in reversed(n._prev):
                 if c not in seen:
                     stack.append((c, False))
+        return topo
+
+    def backward(self, *, reset=True):
+        """Iterative reverse-mode pass; graph gradients reset by default."""
+        topo = self._topological_order()
         if reset:
             for n in topo:
                 n.grad = 0.0
         self.grad = 1.0
         for n in reversed(topo):
             n._backward()
+
+    def backward_trace(self) -> dict[str, Any]:
+        """Perform a reset backward pass and return a deterministic, versioned trace.
+
+        Forward values are the existing graph's stored values, shown in topological
+        order, not a new forward evaluation. Rebuild the graph after changing inputs.
+        """
+        from gradforge.trace import build_trace
+
+        return build_trace(self)
 
     def zero_grad(self):
         stack = [self]
