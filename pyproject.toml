@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gradforge"
-version = "0.2.0"
+version = "0.3.0"
 description = "An educational automatic differentiation and neural network framework built from first principles."
 readme = "README.md"
 requires-python = ">=3.10"

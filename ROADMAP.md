@@ -7,9 +7,9 @@ GradForge is an educational scalar automatic-differentiation and neural-network 
 - [x] **v0.1.0 — Core Engine:** scalar reverse-mode autodiff, neural-network building blocks, optimizers, losses, initial visualizer, XOR example, and tests.
 - [x] **v0.2.0 — Gradient Intelligence:** numerical gradient checking, optional PyTorch reference checks, and import/inspection of real exported computation graphs.
 
-## Planned
+- [x] **v0.3.0 — Interactive Backpropagation:** step through forward and backward passes, inspect chain-rule contributions, and control playback.
 
-- [ ] **v0.3.0 — Interactive Backpropagation:** step through forward and backward passes, inspect chain-rule contributions, and control playback.
+## Planned
 - [ ] **v0.4.0 — Dataset & Training Lab:** deterministic educational datasets, experiment controls, loss/metric charts, and reproducible training examples.
 - [ ] **v0.5.0 — Framework Expansion:** carefully selected additional operations, layers, serialization, and developer ergonomics based on user feedback.
 - [ ] **v1.0.0 — Stable Learning API:** documented stability guarantees, comprehensive examples, compatibility policy, and a mature learning experience.
