@@ -2,6 +2,21 @@
 
 All notable GradForge changes are documented here. Versions follow [Semantic Versioning](https://semver.org/): patch releases fix defects, minor releases add backward-compatible capabilities, and major releases may introduce breaking changes.
 
+## [0.3.0] - 2026-12-17
+
+### Added
+- Deterministic versioned computation traces with operand-level derivative contributions.
+- Interactive forward/backward playback, step navigation, timeline, and chain-rule inspection.
+- Engine-generated sample and beginner gradient-checking walkthrough.
+
+### Fixed
+- Corrected built-in graph sample gradients and added engine-backed regression coverage.
+- Reject malformed trace histories and oversized browser imports; preserve legacy graph inspection.
+
+### Validation
+- 26 Python tests passed; optional PyTorch module skipped (not installed).
+- Four JavaScript tests, Ruff, syntax checks and Chromium playback smoke passed.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -39,3 +54,5 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 
 [0.2.0]: https://github.com/r3con-ng/GradForge/releases/tag/v0.2.0
 [0.1.0]: https://github.com/r3con-ng/GradForge/releases/tag/v0.1.0
+
+[0.3.0]: https://github.com/r3con-ng/GradForge/releases/tag/v0.3.0

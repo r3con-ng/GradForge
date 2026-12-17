@@ -3,7 +3,7 @@
 
 GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, and neural-network training through a compact scalar engine. Inspired by the teaching approach of [Karpathy's Micrograd](https://github.com/karpathy/micrograd), this is an independent implementation with its own code and expanded learning path.
 
-> **Latest release: v0.2.0 — Gradient Intelligence** · [Release notes](https://github.com/r3con-ng/GradForge/releases/tag/v0.2.0) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+> **Latest release: v0.3.0 — Interactive Backpropagation** · [Release notes](https://github.com/r3con-ng/GradForge/releases/tag/v0.3.0) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## Highlights
 - Iterative topological traversal instead of recursive graph walking
@@ -13,7 +13,7 @@ GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, an
 - SGD, Momentum, Adam, MSE, binary cross entropy
 - Central finite-difference gradient checker
 - Optional PyTorch reference tests
-- Export real computation graphs to JSON and inspect them in the browser
+- Export real computation graphs and versioned forward/backward traces for step-by-step playback
 - Test suite, XOR training example, and GitHub Actions CI
 
 This is an educational project, not a replacement for PyTorch, JAX, or TensorFlow.
@@ -52,7 +52,7 @@ x, y = Value(1.7), Value(-0.8)
 report = check_gradients(lambda: (x * y + x**2).tanh(), [x, y])
 print(report["passed"], report["max_absolute_error"])
 ```
-The objective must rebuild and return a scalar `Value`. Parameter values are restored after the check.
+The objective must rebuild and return a scalar `Value`. Parameter values are restored after the check. See the [beginner walkthrough](docs/gradient-checking.md), including a non-differentiable edge case.
 
 ## Train
 ```python
@@ -80,6 +80,24 @@ with open("graph.json", "w") as file:
 ```
 Open `visualizer/index.html` in a browser and select **Load graph JSON**. The visualizer lays out the exported DAG, displays values and gradients, and lets you inspect nodes. The JSON remains local to your browser.
 
+## Interactive backpropagation
+
+```python
+import json
+from gradforge import Value
+x, y = Value(2, label="x"), Value(3, label="y")
+out = (x*y + x)**2
+with open("trace.json", "w") as file:
+    json.dump(out.backward_trace(), file, indent=2, allow_nan=False)
+```
+
+Open the visualizer, choose **Trace sample** or load your exported trace. Use
+Previous, Next, Play/Pause, Reset, or the timeline; select a node to inspect the
+values and gradients at that step. Playback starts manually, and ordinary graph
+exports remain inspectable without a trace. The chain-rule panel displays recorded
+upstream gradients, local derivatives and accumulation. See [trace format](docs/trace-format.md).
+Browser imports are capped at 2 MB, 500 nodes and 2,000 edges.
+
 ## Layout
 - `gradforge/engine.py` — scalar autograd engine and graph export
 - `gradforge/gradcheck.py` — numerical gradient checker
@@ -94,4 +112,4 @@ Open `visualizer/index.html` in a browser and select **Load graph JSON**. The vi
 ## Version history
 See [the version history](docs/version-history.md) for how each release builds on the previous one, [CHANGELOG.md](CHANGELOG.md) for detailed changes, and [ROADMAP.md](ROADMAP.md) for planned milestones. Older versions are preserved as Git tags and GitHub Releases.
 
-Core runtime uses only Python's standard library. Each Value represents one scalar; no tensor broadcasting or GPU support in v0.2. Micrograd is conceptual inspiration; GradForge is independently implemented and not affiliated with Andrej Karpathy. MIT License.
+Core runtime uses only Python's standard library. Each Value represents one scalar; no tensor broadcasting or GPU support in v0.3. Micrograd is conceptual inspiration; GradForge is independently implemented and not affiliated with Andrej Karpathy. MIT License.

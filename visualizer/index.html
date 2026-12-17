@@ -4,17 +4,25 @@
 <body>
 <header><div class="brand"><b>G</b><span><strong>GradForge</strong><small>COMPUTATION GRAPH EXPLORER</small></span></div><small class="status">● LOCAL VISUALIZER</small></header>
 <main>
-<section class="intro"><p>LEARN THE CHAIN RULE</p><h1>See how a gradient <em>flows.</em></h1><span>Load a graph exported by the Python engine, then inspect each node's forward value and backward gradient.</span></section>
+<section class="intro"><p>LEARN THE CHAIN RULE</p><h1>See how a gradient <em>flows.</em></h1><span>Inspect an exported graph, or replay a real forward and backward computation step by step.</span></section>
 <section class="panel">
- <div class="bar"><div><b>Computation graph</b><small id="count">Sample graph · 6 nodes</small></div><div class="actions"><label class="upload" for="graph-file">Load graph JSON</label><input id="graph-file" type="file" accept=".json,application/json"><button id="sample">Sample</button></div></div>
- <div id="error" role="alert"></div><div class="canvas"><svg id="graph" viewBox="0 0 1000 520" role="img" aria-label="Interactive computation graph"></svg></div>
+ <div class="bar"><div><b>Computation graph</b><small id="count">Sample graph · 6 nodes</small></div><div class="actions"><label class="upload" for="graph-file">Load graph JSON</label><input id="graph-file" type="file" accept=".json,application/json"><button id="sample">Graph sample</button><button id="trace-sample">Trace sample</button></div></div>
+ <div id="error" role="alert"></div>
+ <section class="playback" aria-label="Trace playback">
+  <p id="trace-status" role="status" aria-live="polite">Static graph · load a trace to replay.</p>
+  <div class="transport"><button id="reset" disabled>Reset</button><button id="previous" disabled>Previous</button><button id="play" disabled>Play</button><button id="next" disabled>Next</button>
+   <label for="timeline">Step</label><input id="timeline" type="range" min="0" max="0" value="0" disabled><output id="step-count" for="timeline">0 / 0</output>
+  </div>
+  <p id="contribution" class="contribution">No recorded chain-rule steps in a static graph.</p>
+ </section><div class="canvas"><svg id="graph" viewBox="0 0 1000 520" role="group" aria-label="Interactive computation graph"></svg></div>
  <div class="legend"><span>● Input　 ● Operation　 ● Output</span><span>Select a node to inspect it</span></div>
 </section>
-<section class="panel inspector"><div><small>NODE INSPECTOR</small><h2 id="name">Select a node</h2><p id="description">Choose a node in the graph.</p></div><div class="metrics"><div><small>FORWARD VALUE</small><b id="value">—</b></div><div><small>BACKWARD GRADIENT</small><b id="gradient">—</b></div><div><small>OPERATION</small><b id="op">—</b></div></div></section>
+<section class="panel inspector"><div><small>NODE INSPECTOR</small><h2 id="name">Select a node</h2><p id="description">Choose a node in the graph.</p></div><div class="metrics"><div><small>FORWARD VALUE</small><b id="value">—</b></div><div><small>GRADIENT AT CURRENT STEP</small><b id="gradient">—</b></div><div><small>OPERATION</small><b id="op">—</b></div></div></section>
 <section class="note"><b>How to export a real graph</b><pre>from gradforge import Value
 x, y = Value(2, label="x"), Value(3, label="y")
 out = (x * y + x) ** 2
-out.backward()
-open("graph.json", "w").write(out.to_json())</pre><p>Then choose <strong>Load graph JSON</strong> above. The visualizer runs entirely in your browser; the JSON file stays on your device.</p></section>
-</main><footer>GRADFORGE · EDUCATIONAL AUTODIFF · BUILT FROM FIRST PRINCIPLES</footer><script src="app.js"></script>
+import json
+with open("trace.json", "w") as file:
+    json.dump(out.backward_trace(), file, allow_nan=False)</pre><p>Then choose <strong>Load graph JSON</strong> above. The visualizer runs entirely in your browser; the JSON file stays on your device.</p></section>
+</main><footer>GRADFORGE · EDUCATIONAL AUTODIFF · BUILT FROM FIRST PRINCIPLES</footer><script src="playback.js"></script><script src="trace-sample.js"></script><script src="app.js"></script>
 </body></html>
