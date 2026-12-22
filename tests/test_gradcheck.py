@@ -38,3 +38,28 @@ def test_gradient_checker_restores_parameters_on_error():
     with pytest.raises(RuntimeError):
         check_gradients(objective, [x])
     assert x.data == 2
+
+
+def test_gradient_checker_ignores_stale_unused_parameter_gradient_and_restores_state():
+    x, unused = Value(2), Value(7)
+    x.grad, unused.grad = 19, -4
+    report = check_gradients(lambda: x * x, [x, unused])
+    assert [row["analytic"] for row in report["parameters"]] == pytest.approx([4, 0])
+    assert (x.data, unused.data, x.grad, unused.grad) == (2, 7, 19, -4)
+
+
+def test_gradient_checker_restores_gradient_state_on_exception():
+    x = Value(2)
+    x.grad = 11
+    calls = 0
+
+    def objective():
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError("simulated objective failure")
+        return x * x
+
+    with pytest.raises(RuntimeError):
+        check_gradients(objective, [x])
+    assert (x.data, x.grad) == (2, 11)

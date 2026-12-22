@@ -18,7 +18,9 @@ def check_gradients(
     """Compare autodiff gradients with central finite differences.
 
     objective must be a zero-argument callable that rebuilds and returns a scalar Value.
-    Parameter data is restored before returning, including when evaluation raises.
+    Parameter values and pre-existing gradients are restored before returning,
+    including when objective evaluation raises. The analytic pass starts from
+    clean graph gradients, independent of prior gradient state.
     """
     if epsilon <= 0 or atol < 0 or rtol < 0:
         raise ValueError("epsilon must be positive; tolerances cannot be negative")
@@ -26,14 +28,17 @@ def check_gradients(
     if len({id(p) for p in params}) != len(params):
         raise ValueError("parameters must not contain duplicates")
 
-    analytic_loss = objective()
-    if not isinstance(analytic_loss, Value):
-        raise TypeError("objective must return a gradforge.Value")
-    analytic_loss.backward()
-    analytic = [p.grad for p in params]
     original = [p.data for p in params]
+    original_grads = [p.grad for p in params]
     numeric = []
     try:
+        analytic_loss = objective()
+        if not isinstance(analytic_loss, Value):
+            raise TypeError("objective must return a gradforge.Value")
+        for p in params:
+            p.grad = 0.0
+        analytic_loss.backward()
+        analytic = [p.grad for p in params]
         for p, value in zip(params, original, strict=True):
             try:
                 p.data = value + epsilon
@@ -46,8 +51,9 @@ def check_gradients(
             finally:
                 p.data = value
     finally:
-        for p, value in zip(params, original, strict=True):
+        for p, value, grad in zip(params, original, original_grads, strict=True):
             p.data = value
+            p.grad = grad
 
     rows = []
     for index, (a, n) in enumerate(zip(analytic, numeric, strict=True)):

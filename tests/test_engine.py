@@ -37,6 +37,23 @@ def test_backward_reset():
     assert x.grad == pytest.approx(6)
 
 
+def test_backward_without_reset_accumulates_fresh_passes():
+    x = Value(3)
+    y = x * x
+    y.backward()
+    y.backward(reset=False)
+    assert (y.grad, x.grad) == pytest.approx((2, 12))
+
+
+def test_backward_without_reset_accumulates_shared_input_once_per_path():
+    x = Value(2)
+    left, right = x * 3, x * 5
+    out = left + right
+    out.backward()
+    out.backward(reset=False)
+    assert (out.grad, left.grad, right.grad, x.grad) == pytest.approx((2, 2, 2, 16))
+
+
 def test_deep_graph():
     x = Value(1)
     for _ in range(2500):

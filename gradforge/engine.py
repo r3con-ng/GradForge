@@ -148,14 +148,28 @@ class Value:
         return topo
 
     def backward(self, *, reset=True):
-        """Iterative reverse-mode pass; graph gradients reset by default."""
+        """Run reverse mode, resetting gradients or accumulating one fresh pass.
+
+        With ``reset=False``, every node keeps its prior gradient plus the
+        contributions from a new pass seeded with one at this root. Stored
+        intermediate gradients are never reused as upstream signals.
+        """
         topo = self._topological_order()
-        if reset:
-            for n in topo:
-                n.grad = 0.0
+        previous = [n.grad for n in topo] if not reset else None
+        for n in topo:
+            n.grad = 0.0
         self.grad = 1.0
-        for n in reversed(topo):
-            n._backward()
+        try:
+            for n in reversed(topo):
+                n._backward()
+        except Exception:
+            if previous is not None:
+                for n, grad in zip(topo, previous, strict=True):
+                    n.grad = grad
+            raise
+        if previous is not None:
+            for n, grad in zip(topo, previous, strict=True):
+                n.grad += grad
 
     def backward_trace(self) -> dict[str, Any]:
         """Perform a reset backward pass and return a deterministic, versioned trace.
