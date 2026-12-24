@@ -14,6 +14,7 @@ GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, an
 - Central finite-difference gradient checker
 - Optional PyTorch reference tests
 - Export real computation graphs and versioned forward/backward traces for step-by-step playback
+- Deterministic training-lab runner with loss/accuracy history and JSON export
 - Test suite, XOR training example, and GitHub Actions CI
 
 This is an educational project, not a replacement for PyTorch, JAX, or TensorFlow.
@@ -67,6 +68,23 @@ optimizer.step()
 ```
 Run `python examples/xor.py`.
 
+## Deterministic training lab
+Record reproducible per-epoch loss and accuracy for charting:
+```python
+from gradforge import MLP, Adam
+from gradforge.lab import run_experiment
+
+model = MLP(2, [4, 1], seed=7)
+optimizer = Adam(model.parameters(), lr=0.03)
+history = run_experiment(
+    model, optimizer,
+    [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]], [0, 1, 1, 0],
+    epochs=200, loss="bce", batch_size=2, seed=11,
+)
+print(history.losses[-1], history.accuracies[-1])
+```
+Run `python examples/training_lab.py` or see the [training lab guide](docs/training-lab.md) for the history JSON schema and determinism contract.
+
 ## Visualize an actual graph
 Create a JSON graph export:
 ```python
@@ -104,6 +122,7 @@ Browser imports are capped at 2 MB, 500 nodes and 2,000 edges.
 - `gradforge/nn.py` — neural modules
 - `gradforge/optim.py` — optimizers
 - `gradforge/losses.py` — loss functions
+- `gradforge/lab.py` — deterministic training runner and history
 - `visualizer/` — browser-based graph explorer
 - `tests/` — unit and optional PyTorch reference tests
 - `examples/` — runnable experiments
