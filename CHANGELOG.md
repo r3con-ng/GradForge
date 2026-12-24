@@ -2,6 +2,20 @@
 
 All notable GradForge changes are documented here. Versions follow [Semantic Versioning](https://semver.org/): patch releases fix defects, minor releases add backward-compatible capabilities, and major releases may introduce breaking changes.
 
+## [Unreleased]
+
+### Added
+- Deterministic training-lab runner (`gradforge.lab.run_experiment`) with seeded
+  mini-batch shuffling, per-epoch loss and binary accuracy, and chart-ready
+  schema v1 JSON history (`TrainingHistory`).
+- Reproducible XOR training-lab example, documentation, and regression tests.
+
+### Validation
+- 68 Python tests passed; 1 optional PyTorch module skipped (not installed).
+- Ruff, syntax checks, four JS tests and wheel build passed.
+- Bandit reported zero issues in new code and three pre-existing low-severity
+  B311 findings in `gradforge/nn.py`.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
