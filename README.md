@@ -18,6 +18,7 @@ GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, an
 - Export real computation graphs and versioned forward/backward traces for step-by-step playback
 - Deterministic training-lab runner with loss/accuracy history and JSON export
 - Deterministic educational datasets (XOR/AND/OR gates and linear regression) with reproducible examples
+- Live browser training lab with experiment controls, progress, metrics, and SVG loss/accuracy charts
 - Test suite, training examples, and GitHub Actions CI
 
 This is an educational project, not a replacement for PyTorch, JAX, or TensorFlow.
@@ -87,7 +88,7 @@ history = run_experiment(
 )
 print(history.losses[-1], history.accuracies[-1])
 ```
-Built-in deterministic datasets are available from `gradforge.datasets` (`xor`, `and_gate`, `or_gate` and `linear_regression`). Run `python examples/training_lab.py` or `python examples/linear_regression.py`, or see the [training lab guide](docs/training-lab.md) for the dataset API, history JSON schema and determinism contract. The history JSON is chart-ready, but browser experiment controls and in-browser charts are not yet implemented.
+Built-in deterministic datasets are available from `gradforge.datasets` (`xor`, `and_gate`, `or_gate` and `linear_regression`). Run `python examples/training_lab.py` or `python examples/linear_regression.py`, or see the [training lab guide](docs/training-lab.md) for the dataset API, history JSON schema and determinism contract. For live experiments, open `visualizer/index.html` and select the **Training lab** tab: it runs deterministic training entirely in the browser with dataset/model/optimizer controls, progress, metrics and SVG loss/accuracy charts, matching the Python runner's seeded results and schema v1 history. No server or precomputed results are needed.
 
 ## Visualize an actual graph
 Create a JSON graph export:
@@ -128,7 +129,7 @@ Browser imports are capped at 2 MB, 500 nodes and 2,000 edges.
 - `gradforge/losses.py` — loss functions
 - `gradforge/datasets.py` — deterministic educational datasets
 - `gradforge/lab.py` — deterministic training runner and history
-- `visualizer/` — browser-based graph explorer
+- `visualizer/` — browser-based graph explorer and live training lab
 - `tests/` — unit and optional PyTorch reference tests
 - `examples/` — runnable experiments
 - `docs/releases/` — release-specific notes

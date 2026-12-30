@@ -25,9 +25,46 @@ with open("history.json", "w") as file:
 Run `python examples/training_lab.py` for the XOR example, or
 `python examples/linear_regression.py` for a deterministic MSE example using a
 built-in regression dataset. The history JSON is ready for loss/metric charting:
-plot `epochs[*].loss` and `epochs[*].accuracy` with any charting tool, without
-executing browser JavaScript. In-browser experiment controls and chart rendering
-are not yet implemented.
+plot `epochs[*].loss` and `epochs[*].accuracy` with any charting tool. The same
+built-in experiments also run live in the browser through the **Training lab**
+tab in `visualizer/index.html` (see below).
+
+## Browser training lab
+
+Open `visualizer/index.html` directly or serve the `visualizer/` directory from
+any static host, then choose the **Training lab** tab. Two dependency-free
+scripts provide the experience:
+
+- `visualizer/lab.js` implements the built-in datasets, scalar autograd `Value`,
+  MLP initialization, SGD/Momentum/Adam, MSE/BCE and the seeded epoch/mini-batch
+  runner in the browser. It includes a JavaScript port of CPython's MT19937
+  seed/shuffle behavior for the supported integer seed range so the same
+  dataset, seed, optimizer, learning rate, batch size and architecture reproduce
+  the Python runner's history.
+- `visualizer/lab-ui.js` binds dataset, optimizer, loss, learning-rate, epochs,
+  batch-size, hidden-units, activation and seed controls. It validates bounds
+  before training, advances runs in small timer chunks to keep the page
+  responsive, reports progress and status, renders final/best loss and final
+  accuracy (or `N/A` with an explanation for regression), and draws accessible
+  SVG loss and accuracy charts without a chart library.
+
+Every run executes live in the browser tab. No backend, network request,
+persistent storage or precomputed results are used, so the lab keeps working on
+static hosting. Reset cancels a pending run and restores the selected dataset's
+defaults. The lab enforces epochs `1–400`, learning rate `0.0001–1`, hidden
+units `0–8`, seed `0–2147483647` and batch size `1–samples` before training
+starts. BCE is rejected for continuous regression targets. Accuracy charts are
+omitted for regression with an explanatory placeholder instead of drawing a
+misleading metric.
+
+The in-memory `TrainingHistory` uses the same schema v1 layout as Python
+(`schema_version`, `config`, `epochs`) and is labelled `v1` in the lab. Node
+tests compare browser histories for XOR, AND, OR, Momentum and linear-regression
+runs against `gradforge.lab.run_experiment` (exact config and accuracy, loss
+within `1e-11` relative/absolute tolerance) and verify the schema v1 keys. The
+browser seed control applies one seed to both MLP initialization and mini-batch
+shuffling; the Python APIs can still be given independent model and runner
+seeds when you need to decouple them.
 
 ## Built-in datasets
 
@@ -117,8 +154,13 @@ This is an educational scalar runner:
 
 - One scalar output per sample; binary accuracy is the only metric.
 - No validation split, learning-rate schedule, checkpointing/model reload, or
-  experiment-history import/validation.
-- JSON history is export-only and chart-ready; there are no in-browser
-  experiment controls or built-in chart views yet.
+  experiment-history import/validation. Python `TrainingHistory.to_json()`
+  remains the file-export path; the browser lab keeps its run in memory and does
+  not import or download history files.
+- Reloading the browser page clears the current chart; runs are not persisted
+  across sessions.
 - Built-in datasets are small fixed constants; there is no dataset loader,
   shuffling utility outside the runner, or noise/augmentation API.
+- Browser and Python parity is covered against the Python reference for the
+  documented controls; the browser uses one seed control for model and batch
+  initialization rather than two separate seed fields.
