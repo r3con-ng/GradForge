@@ -4,6 +4,10 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 
 ## [Unreleased]
 
+No changes recorded.
+
+## [0.4.0] — release candidate (unpublished)
+
 ### Added
 - Deterministic training-lab runner (`gradforge.lab.run_experiment`) with seeded
   mini-batch shuffling, per-epoch loss and binary accuracy, and chart-ready
@@ -16,9 +20,9 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 - Live browser training lab (`visualizer/lab.js`, `visualizer/lab-ui.js`):
   dependency-free in-browser scalar autograd runner, dataset/model/optimizer
   controls, validation and error states, reset/progress handling, final and
-  best metrics, and accessible SVG loss/accuracy charts. Runs match the Python
-  runner's deterministic results and schema v1 history; regression runs omit
-  accuracy with an explanation.
+  best metrics, and accessible SVG loss/accuracy charts. Selected reference
+  configurations match the Python runner's numerical results and schema v1
+  history; regression runs omit accuracy with an explanation.
 - Regression coverage for package-version consistency, engine correctness and
   optimizer updates, plus browser/Python parity and training-lab UI tests.
 
@@ -34,7 +38,7 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 
 ### Documentation
 - Expanded the training-lab guide with the browser lab architecture, controls,
-  bounds and Python parity contract; updated README, ROADMAP and the draft
+  bounds and Python parity contract; updated README, ROADMAP and the
   v0.4.0 release notes with verification evidence.
 - Corrected stale trace-format and version references, reconciled README,
   ROADMAP and version history, and added a bounded v0.5 framework-expansion
@@ -49,10 +53,9 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
   verification passed.
 
 ### Release status
-- v0.4.0 remains unreleased; package version stays `0.3.0` until release approval.
-- The browser experiment controls and in-browser loss/metric chart gap is
-  closed; the v0.4.0 release candidate awaits owner approval before version
-  bump, tag, package publication or deployment.
+- The feature-complete source package is versioned `0.4.0`. Tag, GitHub release,
+  package publication and manual deployment remain
+  pending owner approval. No release date is assigned until publication.
 
 ## [0.3.0] - 2026-12-17
 
