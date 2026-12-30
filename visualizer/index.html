@@ -1,28 +1,224 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GradForge · Graph Explorer</title><link rel="stylesheet" href="style.css"></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GradForge · Graph Explorer &amp; Training Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header><div class="brand"><b>G</b><span><strong>GradForge</strong><small>COMPUTATION GRAPH EXPLORER</small></span></div><small class="status">● LOCAL VISUALIZER</small></header>
+<header>
+  <div class="brand"><b>G</b><span><strong>GradForge</strong><small>EDUCATIONAL AUTODIFF WORKSPACE</small></span></div>
+  <small class="status">● LOCAL VISUALIZER</small>
+</header>
 <main>
-<section class="intro"><p>LEARN THE CHAIN RULE</p><h1>See how a gradient <em>flows.</em></h1><span>Inspect an exported graph, or replay a real forward and backward computation step by step.</span></section>
-<section class="panel">
- <div class="bar"><div><b>Computation graph</b><small id="count">Sample graph · 6 nodes</small></div><div class="actions"><label class="upload" for="graph-file">Load graph JSON</label><input id="graph-file" type="file" accept=".json,application/json"><button id="sample">Graph sample</button><button id="trace-sample">Trace sample</button></div></div>
- <div id="error" role="alert"></div>
- <section class="playback" aria-label="Trace playback">
-  <p id="trace-status" role="status" aria-live="polite">Static graph · load a trace to replay.</p>
-  <div class="transport"><button id="reset" disabled>Reset</button><button id="previous" disabled>Previous</button><button id="play" disabled>Play</button><button id="next" disabled>Next</button>
-   <label for="timeline">Step</label><input id="timeline" type="range" min="0" max="0" value="0" disabled><output id="step-count" for="timeline">0 / 0</output>
-  </div>
-  <p id="contribution" class="contribution">No recorded chain-rule steps in a static graph.</p>
- </section><div class="canvas"><svg id="graph" viewBox="0 0 1000 520" role="group" aria-label="Interactive computation graph"></svg></div>
- <div class="legend"><span>● Input　 ● Operation　 ● Output</span><span>Select a node to inspect it</span></div>
-</section>
-<section class="panel inspector"><div><small>NODE INSPECTOR</small><h2 id="name">Select a node</h2><p id="description">Choose a node in the graph.</p></div><div class="metrics"><div><small>FORWARD VALUE</small><b id="value">—</b></div><div><small>GRADIENT AT CURRENT STEP</small><b id="gradient">—</b></div><div><small>OPERATION</small><b id="op">—</b></div></div></section>
-<section class="note"><b>How to export a real graph</b><pre>from gradforge import Value
+  <section class="intro">
+    <p>LEARN THE CHAIN RULE</p>
+    <h1>See how a gradient <em>flows.</em></h1>
+    <span>Inspect an exported graph, replay a computation step by step, or run a deterministic training experiment in your browser.</span>
+  </section>
+
+  <nav class="workspace-tabs" role="tablist" aria-label="Visualizer workspaces">
+    <button id="tab-graph" type="button" role="tab" aria-selected="true" aria-controls="graph-workspace">Graph &amp; playback</button>
+    <button id="tab-lab" type="button" role="tab" aria-selected="false" aria-controls="lab-workspace" tabindex="-1">Training lab</button>
+  </nav>
+
+  <div id="graph-workspace" role="tabpanel" aria-labelledby="tab-graph">
+    <section class="panel">
+      <div class="bar">
+        <div><b>Computation graph</b><small id="count">Sample graph · 6 nodes</small></div>
+        <div class="actions">
+          <label class="upload" for="graph-file">Load graph JSON</label>
+          <input id="graph-file" type="file" accept=".json,application/json">
+          <button id="sample" type="button">Graph sample</button>
+          <button id="trace-sample" type="button">Trace sample</button>
+        </div>
+      </div>
+      <div id="error" role="alert"></div>
+      <section class="playback" aria-label="Trace playback">
+        <p id="trace-status" role="status" aria-live="polite">Static graph · load a trace to replay.</p>
+        <div class="transport">
+          <button id="reset" type="button" disabled>Reset</button>
+          <button id="previous" type="button" disabled>Previous</button>
+          <button id="play" type="button" disabled>Play</button>
+          <button id="next" type="button" disabled>Next</button>
+          <label for="timeline">Step</label>
+          <input id="timeline" type="range" min="0" max="0" value="0" disabled>
+          <output id="step-count" for="timeline">0 / 0</output>
+        </div>
+        <p id="contribution" class="contribution">No recorded chain-rule steps in a static graph.</p>
+      </section>
+      <div class="canvas">
+        <svg id="graph" viewBox="0 0 1000 520" role="group" aria-label="Interactive computation graph"></svg>
+      </div>
+      <div class="legend"><span>● Input　 ● Operation　 ● Output</span><span>Select a node to inspect it</span></div>
+    </section>
+
+    <section class="panel inspector">
+      <div>
+        <small>NODE INSPECTOR</small>
+        <h2 id="name">Select a node</h2>
+        <p id="description">Choose a node in the graph.</p>
+      </div>
+      <div class="metrics">
+        <div><small>FORWARD VALUE</small><b id="value">—</b></div>
+        <div><small>GRADIENT AT CURRENT STEP</small><b id="gradient">—</b></div>
+        <div><small>OPERATION</small><b id="op">—</b></div>
+      </div>
+    </section>
+
+    <section class="note">
+      <b>How to export a real graph</b>
+      <pre>from gradforge import Value
 x, y = Value(2, label="x"), Value(3, label="y")
 out = (x * y + x) ** 2
 import json
 with open("trace.json", "w") as file:
-    json.dump(out.backward_trace(), file, allow_nan=False)</pre><p>Then choose <strong>Load graph JSON</strong> above. The visualizer runs entirely in your browser; the JSON file stays on your device.</p></section>
-</main><footer>GRADFORGE · EDUCATIONAL AUTODIFF · BUILT FROM FIRST PRINCIPLES</footer><script src="playback.js"></script><script src="trace-sample.js"></script><script src="app.js"></script>
-</body></html>
+    json.dump(out.backward_trace(), file, allow_nan=False)</pre>
+      <p>Then choose <strong>Load graph JSON</strong> above. The visualizer runs entirely in your browser; the JSON file stays on your device.</p>
+    </section>
+  </div>
+
+  <div id="lab-workspace" role="tabpanel" aria-labelledby="tab-lab" hidden>
+    <section class="panel lab-panel">
+      <div class="bar">
+        <div>
+          <b>Deterministic training lab</b>
+          <small>Run real scalar autodiff experiments locally · no server or precomputed results</small>
+        </div>
+        <div class="actions">
+          <button id="lab-reset" type="button">Reset</button>
+          <button id="lab-run" type="button" class="primary">Run experiment</button>
+        </div>
+      </div>
+      <form id="lab-form">
+        <fieldset id="lab-fields">
+          <legend class="sr-only">Experiment settings</legend>
+          <div class="form-grid">
+            <div class="field">
+              <label for="lab-dataset">Dataset</label>
+              <select id="lab-dataset" name="dataset">
+                <option value="xor">XOR</option>
+                <option value="and">AND gate</option>
+                <option value="or">OR gate</option>
+                <option value="linear_regression">Linear regression</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lab-optimizer">Optimizer</label>
+              <select id="lab-optimizer" name="optimizer">
+                <option value="SGD">SGD</option>
+                <option value="Momentum">Momentum</option>
+                <option value="Adam">Adam</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lab-lr">Learning rate</label>
+              <input id="lab-lr" name="lr" type="number" min="0.0001" max="1" step="any" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="lab-epochs">Epochs</label>
+              <input id="lab-epochs" name="epochs" type="number" min="1" max="400" step="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="lab-batch-size">Batch size</label>
+              <input id="lab-batch-size" name="batch_size" type="number" min="1" max="4" step="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="lab-seed">Seed (model + batches)</label>
+              <input id="lab-seed" name="seed" type="number" min="0" max="2147483647" step="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="lab-hidden">Hidden units</label>
+              <select id="lab-hidden" name="hidden">
+                <option value="0">0 (single layer)</option>
+                <option value="2">2</option>
+                <option value="4">4</option>
+                <option value="8">8</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lab-activation">Activation</label>
+              <select id="lab-activation" name="activation">
+                <option value="tanh">tanh</option>
+                <option value="relu">ReLU</option>
+                <option value="sigmoid">sigmoid</option>
+                <option value="linear">linear</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lab-loss">Loss</label>
+              <select id="lab-loss" name="loss">
+                <option value="bce">BCE (binary cross-entropy)</option>
+                <option value="mse">MSE (mean squared error)</option>
+              </select>
+            </div>
+          </div>
+          <p id="lab-dataset-description" class="hint"></p>
+          <p class="hint">Bounds: epochs 1–400, learning rate 0.0001–1, hidden units 0–8, seed 0–2147483647. Dataset sample counts bound batch size.</p>
+        </fieldset>
+      </form>
+      <div id="lab-error" role="alert" aria-live="assertive"></div>
+      <div class="lab-progress-wrap">
+        <div class="progress-head">
+          <span id="lab-status" role="status" aria-live="polite">Ready to run a deterministic experiment.</span>
+          <span id="lab-progress-text">0 / 200 epochs</span>
+        </div>
+        <progress id="lab-progress" max="200" value="0" aria-label="Training epochs completed"></progress>
+      </div>
+    </section>
+
+    <section class="lab-metrics" aria-label="Experiment metrics">
+      <div class="metric-card"><small>FINAL LOSS</small><b id="lab-final-loss">—</b></div>
+      <div class="metric-card"><small>FINAL ACCURACY</small><b id="lab-final-accuracy">—</b></div>
+      <div class="metric-card"><small>BEST LOSS</small><b id="lab-best-loss">—</b></div>
+      <div class="metric-card"><small>HISTORY SCHEMA</small><b id="lab-schema">v1</b></div>
+    </section>
+
+    <section class="charts" aria-label="Training charts">
+      <article class="chart-card">
+        <div class="chart-head">
+          <div><small>LOSS</small><h2>Loss by epoch</h2></div>
+          <span id="lab-loss-summary">—</span>
+        </div>
+        <svg id="lab-loss-chart" class="chart-svg" viewBox="0 0 640 240" role="img" aria-label="Loss by epoch chart"></svg>
+      </article>
+      <article class="chart-card" id="lab-accuracy-card" data-available="true">
+        <div class="chart-head">
+          <div><small>ACCURACY</small><h2>Accuracy by epoch</h2></div>
+          <span id="lab-accuracy-summary">—</span>
+        </div>
+        <svg id="lab-accuracy-chart" class="chart-svg" viewBox="0 0 640 240" role="img" aria-label="Accuracy by epoch chart"></svg>
+      </article>
+    </section>
+
+    <section class="panel lab-config" aria-labelledby="lab-config-title">
+      <div class="bar">
+        <div><b id="lab-config-title">Experiment configuration</b><small>History schema v1 · deterministic replay with the same seed</small></div>
+      </div>
+      <dl class="config-grid">
+        <div><dt>Dataset</dt><dd id="lab-config-dataset">—</dd></div>
+        <div><dt>Model</dt><dd id="lab-config-model">—</dd></div>
+        <div><dt>Optimizer</dt><dd id="lab-config-optimizer">—</dd></div>
+        <div><dt>Loss</dt><dd id="lab-config-loss">—</dd></div>
+        <div><dt>Epochs</dt><dd id="lab-config-epochs">—</dd></div>
+        <div><dt>Batch size</dt><dd id="lab-config-batch">—</dd></div>
+        <div><dt>Seed</dt><dd id="lab-config-seed">—</dd></div>
+        <div><dt>Learning rate</dt><dd id="lab-config-lr">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="note">
+      <b>How the browser training lab works</b>
+      <p>Experiments run live in this tab using a small scalar autograd engine, MLP, MSE/BCE losses and SGD, Momentum or Adam optimizers. The implementation mirrors the Python training lab with the same datasets, seed-driven shuffling, deterministic initialization and schema v1 history shape. The seed controls both model initialization and mini-batch order. Nothing leaves your device and the page still works as a static site.</p>
+    </section>
+  </div>
+</main>
+<footer>GRADFORGE · EDUCATIONAL AUTODIFF · BUILT FROM FIRST PRINCIPLES</footer>
+<script src="playback.js"></script>
+<script src="trace-sample.js"></script>
+<script src="app.js"></script>
+<script src="lab.js"></script>
+<script src="lab-ui.js"></script>
+</body>
+</html>

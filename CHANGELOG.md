@@ -8,13 +8,51 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 - Deterministic training-lab runner (`gradforge.lab.run_experiment`) with seeded
   mini-batch shuffling, per-epoch loss and binary accuracy, and chart-ready
   schema v1 JSON history (`TrainingHistory`).
-- Reproducible XOR training-lab example, documentation, and regression tests.
+- Deterministic immutable educational datasets in `gradforge.datasets`: `xor`,
+  `and_gate`, `or_gate`, and `linear_regression`.
+- Reproducible training-lab examples for XOR classification
+  (`examples/training_lab.py`) and linear-regression MSE
+  (`examples/linear_regression.py`).
+- Live browser training lab (`visualizer/lab.js`, `visualizer/lab-ui.js`):
+  dependency-free in-browser scalar autograd runner, dataset/model/optimizer
+  controls, validation and error states, reset/progress handling, final and
+  best metrics, and accessible SVG loss/accuracy charts. Runs match the Python
+  runner's deterministic results and schema v1 history; regression runs omit
+  accuracy with an explanation.
+- Regression coverage for package-version consistency, engine correctness and
+  optimizer updates, plus browser/Python parity and training-lab UI tests.
+
+### Fixed
+- `Value.backward(reset=False)` now performs a fresh unit-seeded pass and adds its
+  gradients to stored gradients instead of reusing stale upstream values.
+- `check_gradients` starts from clean analytic gradients and restores parameter
+  values and previous gradients even when an objective evaluation fails.
+- Probability binary cross-entropy now documents clipping as part of its forward
+  function and uses the clipped derivative (zero while clipping is active).
+- Shared-path gradients and SGD/Momentum/Adam updates now have explicit regression
+  coverage.
+
+### Documentation
+- Expanded the training-lab guide with the browser lab architecture, controls,
+  bounds and Python parity contract; updated README, ROADMAP and the draft
+  v0.4.0 release notes with verification evidence.
+- Corrected stale trace-format and version references, reconciled README,
+  ROADMAP and version history, and added a bounded v0.5 framework-expansion
+  proposal (not approved or implemented).
 
 ### Validation
-- 68 Python tests passed; 1 optional PyTorch module skipped (not installed).
-- Ruff, syntax checks, four JS tests and wheel build passed.
-- Bandit reported zero issues in new code and three pre-existing low-severity
-  B311 findings in `gradforge/nn.py`.
+- 73 Python tests passed; 1 optional PyTorch module skipped (not installed).
+- 19 JavaScript tests passed, including browser/Python deterministic parity,
+  validation, chart rendering, reset/error handling and existing visualizer
+  playback regressions.
+- Ruff, reproducible examples, wheel build/install checks and browser smoke
+  verification passed.
+
+### Release status
+- v0.4.0 remains unreleased; package version stays `0.3.0` until release approval.
+- The browser experiment controls and in-browser loss/metric chart gap is
+  closed; the v0.4.0 release candidate awaits owner approval before version
+  bump, tag, package publication or deployment.
 
 ## [0.3.0] - 2026-12-17
 

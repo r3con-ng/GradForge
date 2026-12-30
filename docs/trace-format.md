@@ -1,6 +1,6 @@
 # GradForge computation trace (schema v1)
 
-This is the data foundation for the planned interactive v0.3 visualizer, not the playback UI.
+This is the schema v1 contract consumed by the v0.3 interactive playback visualizer and by the Python validator.
 
 ```python
 import json
