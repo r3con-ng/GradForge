@@ -8,13 +8,40 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 - Deterministic training-lab runner (`gradforge.lab.run_experiment`) with seeded
   mini-batch shuffling, per-epoch loss and binary accuracy, and chart-ready
   schema v1 JSON history (`TrainingHistory`).
-- Reproducible XOR training-lab example, documentation, and regression tests.
+- Deterministic immutable educational datasets in `gradforge.datasets`: `xor`,
+  `and_gate`, `or_gate`, and `linear_regression`.
+- Reproducible training-lab examples for XOR classification
+  (`examples/training_lab.py`) and linear-regression MSE
+  (`examples/linear_regression.py`).
+- Regression coverage for package-version consistency, engine correctness and
+  optimizer updates.
+
+### Fixed
+- `Value.backward(reset=False)` now performs a fresh unit-seeded pass and adds its
+  gradients to stored gradients instead of reusing stale upstream values.
+- `check_gradients` starts from clean analytic gradients and restores parameter
+  values and previous gradients even when an objective evaluation fails.
+- Probability binary cross-entropy now documents clipping as part of its forward
+  function and uses the clipped derivative (zero while clipping is active).
+- Shared-path gradients and SGD/Momentum/Adam updates now have explicit regression
+  coverage.
+
+### Documentation
+- Expanded the training-lab guide, documented built-in datasets and added a
+  draft v0.4.0 release note with known limitations.
+- Corrected stale trace-format and version references, reconciled README,
+  ROADMAP and version history, and added a bounded v0.5 framework-expansion
+  proposal (not approved or implemented).
 
 ### Validation
-- 68 Python tests passed; 1 optional PyTorch module skipped (not installed).
-- Ruff, syntax checks, four JS tests and wheel build passed.
-- Bandit reported zero issues in new code and three pre-existing low-severity
-  B311 findings in `gradforge/nn.py`.
+- 73 Python tests passed; 1 optional PyTorch module skipped (not installed).
+- Ruff, four JavaScript tests, reproducible examples and wheel build/install
+  checks passed.
+
+### Release status
+- v0.4.0 remains unreleased; package version stays `0.3.0` until release approval.
+- Browser experiment controls and in-browser loss/metric charts are not yet
+  implemented. Shipping v0.4.0 without them requires an explicit owner decision.
 
 ## [0.3.0] - 2026-12-17
 

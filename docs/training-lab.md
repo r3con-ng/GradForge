@@ -6,15 +6,15 @@ no engine changes and no third-party runtime dependencies are required.
 
 ```python
 from gradforge import Adam, MLP
+from gradforge.datasets import xor
 from gradforge.lab import run_experiment
 
-xs = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]]
-ys = [0, 1, 1, 0]
+dataset = xor()
 model = MLP(2, [4, 1], seed=7)
 optimizer = Adam(model.parameters(), lr=0.03)
 
 history = run_experiment(
-    model, optimizer, xs, ys,
+    model, optimizer, dataset.xs, dataset.ys,
     epochs=200, loss="bce", batch_size=2, seed=11,
 )
 print(history.records[0], history.records[-1])
@@ -22,9 +22,37 @@ with open("history.json", "w") as file:
     file.write(history.to_json())
 ```
 
-Run `python examples/training_lab.py` for a complete example. The history JSON is
-ready for loss/metric charting: plot `epochs[*].loss` and `epochs[*].accuracy`
-with any charting tool, without executing browser JavaScript.
+Run `python examples/training_lab.py` for the XOR example, or
+`python examples/linear_regression.py` for a deterministic MSE example using a
+built-in regression dataset. The history JSON is ready for loss/metric charting:
+plot `epochs[*].loss` and `epochs[*].accuracy` with any charting tool, without
+executing browser JavaScript. In-browser experiment controls and chart rendering
+are not yet implemented.
+
+## Built-in datasets
+
+`gradforge.datasets` provides small immutable datasets that unpack to `(xs, ys)`,
+where `xs` is a tuple of feature rows and `ys` is a tuple of scalar targets:
+
+```python
+from gradforge.datasets import Dataset, and_gate, linear_regression, or_gate, xor
+
+dataset = xor()  # Dataset(name="xor", xs=..., ys=...)
+assert isinstance(dataset, Dataset)
+assert dataset.features == 2 and len(dataset) == 4
+xs, ys = dataset
+```
+
+| Dataset | Samples | Features | Targets | Intended lesson |
+| --- | --- | --- | --- | --- |
+| `xor()` | 4 | 2 | `0, 1, 1, 0` | Nonlinear decision boundary; use BCE or MSE |
+| `and_gate()` | 4 | 2 | `0, 0, 0, 1` | Linearly separable classification |
+| `or_gate()` | 4 | 2 | `0, 1, 1, 1` | Linearly separable classification |
+| `linear_regression()` | 5 | 1 | `y = 2x + 1` | Continuous regression with MSE |
+
+Datasets are fixed constants and do not read global random state. `Dataset.xs`
+and `Dataset.ys` are tuples, so they cannot be mutated and can be passed directly
+to `run_experiment`.
 
 ## API
 
@@ -85,6 +113,12 @@ or `TypeError` before training starts.
 
 ## Limitations
 
-This is an educational scalar runner: one scalar output per sample, binary
-accuracy as the only metric, no validation split, learning-rate schedule,
-checkpointing or browser chart rendering.
+This is an educational scalar runner:
+
+- One scalar output per sample; binary accuracy is the only metric.
+- No validation split, learning-rate schedule, checkpointing/model reload, or
+  experiment-history import/validation.
+- JSON history is export-only and chart-ready; there are no in-browser
+  experiment controls or built-in chart views yet.
+- Built-in datasets are small fixed constants; there is no dataset loader,
+  shuffling utility outside the runner, or noise/augmentation API.

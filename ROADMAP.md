@@ -11,7 +11,10 @@ GradForge is an educational scalar automatic-differentiation and neural-network 
 
 ## Planned
 - [ ] **v0.4.0 — Dataset & Training Lab:** deterministic educational datasets, experiment controls, loss/metric charts, and reproducible training examples.
+  - Unreleased; in release preparation. Implemented: deterministic datasets (`gradforge.datasets`), deterministic training runner with seeded mini-batches, loss/accuracy metrics, versioned JSON history, reproducible examples, and engine correctness fixes.
+  - Still missing: browser experiment controls and in-browser loss/metric charts. Shipping without them requires an explicit owner scope decision. See the [draft release notes](docs/releases/v0.4.0.md).
 - [ ] **v0.5.0 — Framework Expansion:** carefully selected additional operations, layers, serialization, and developer ergonomics based on user feedback.
+  - A bounded, unapproved proposal is available in [docs/v0.5-framework-expansion-proposal.md](docs/v0.5-framework-expansion-proposal.md).
 - [ ] **v1.0.0 — Stable Learning API:** documented stability guarantees, comprehensive examples, compatibility policy, and a mature learning experience.
 
 ## Release criteria

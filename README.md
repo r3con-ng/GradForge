@@ -4,6 +4,8 @@
 GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, and neural-network training through a compact scalar engine. Inspired by the teaching approach of [Karpathy's Micrograd](https://github.com/karpathy/micrograd), this is an independent implementation with its own code and expanded learning path.
 
 > **Latest release: v0.3.0 — Interactive Backpropagation** · [Release notes](https://github.com/r3con-ng/GradForge/releases/tag/v0.3.0) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+>
+> **Unreleased:** v0.4.0 is in release preparation and has not been tagged or published. See the [draft release notes](docs/releases/v0.4.0.md) and [unreleased changelog](CHANGELOG.md).
 
 ## Highlights
 - Iterative topological traversal instead of recursive graph walking
@@ -15,7 +17,8 @@ GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, an
 - Optional PyTorch reference tests
 - Export real computation graphs and versioned forward/backward traces for step-by-step playback
 - Deterministic training-lab runner with loss/accuracy history and JSON export
-- Test suite, XOR training example, and GitHub Actions CI
+- Deterministic educational datasets (XOR/AND/OR gates and linear regression) with reproducible examples
+- Test suite, training examples, and GitHub Actions CI
 
 This is an educational project, not a replacement for PyTorch, JAX, or TensorFlow.
 
@@ -72,18 +75,19 @@ Run `python examples/xor.py`.
 Record reproducible per-epoch loss and accuracy for charting:
 ```python
 from gradforge import MLP, Adam
+from gradforge.datasets import xor
 from gradforge.lab import run_experiment
 
+dataset = xor()
 model = MLP(2, [4, 1], seed=7)
 optimizer = Adam(model.parameters(), lr=0.03)
 history = run_experiment(
-    model, optimizer,
-    [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]], [0, 1, 1, 0],
+    model, optimizer, dataset.xs, dataset.ys,
     epochs=200, loss="bce", batch_size=2, seed=11,
 )
 print(history.losses[-1], history.accuracies[-1])
 ```
-Run `python examples/training_lab.py` or see the [training lab guide](docs/training-lab.md) for the history JSON schema and determinism contract.
+Built-in deterministic datasets are available from `gradforge.datasets` (`xor`, `and_gate`, `or_gate` and `linear_regression`). Run `python examples/training_lab.py` or `python examples/linear_regression.py`, or see the [training lab guide](docs/training-lab.md) for the dataset API, history JSON schema and determinism contract. The history JSON is chart-ready, but browser experiment controls and in-browser charts are not yet implemented.
 
 ## Visualize an actual graph
 Create a JSON graph export:
@@ -122,6 +126,7 @@ Browser imports are capped at 2 MB, 500 nodes and 2,000 edges.
 - `gradforge/nn.py` — neural modules
 - `gradforge/optim.py` — optimizers
 - `gradforge/losses.py` — loss functions
+- `gradforge/datasets.py` — deterministic educational datasets
 - `gradforge/lab.py` — deterministic training runner and history
 - `visualizer/` — browser-based graph explorer
 - `tests/` — unit and optional PyTorch reference tests
@@ -131,4 +136,4 @@ Browser imports are capped at 2 MB, 500 nodes and 2,000 edges.
 ## Version history
 See [the version history](docs/version-history.md) for how each release builds on the previous one, [CHANGELOG.md](CHANGELOG.md) for detailed changes, and [ROADMAP.md](ROADMAP.md) for planned milestones. Older versions are preserved as Git tags and GitHub Releases.
 
-Core runtime uses only Python's standard library. Each Value represents one scalar; no tensor broadcasting or GPU support in v0.3. Micrograd is conceptual inspiration; GradForge is independently implemented and not affiliated with Andrej Karpathy. MIT License.
+Core runtime uses only Python's standard library. Each Value represents one scalar; tensor broadcasting and GPU support are not implemented. Micrograd is conceptual inspiration; GradForge is independently implemented and not affiliated with Andrej Karpathy. MIT License.
