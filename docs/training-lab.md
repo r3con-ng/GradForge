@@ -161,6 +161,12 @@ This is an educational scalar runner:
   across sessions.
 - Built-in datasets are small fixed constants; there is no dataset loader,
   shuffling utility outside the runner, or noise/augmentation API.
-- Browser and Python parity is covered against the Python reference for the
-  documented controls; the browser uses one seed control for model and batch
-  initialization rather than two separate seed fields.
+- Browser/Python numerical parity is verified for five selected configurations
+  in `tests/training-lab.test.cjs`: XOR (Adam, tanh, BCE, including an alternate
+  seed and batch size), AND (Momentum, tanh, BCE), OR (Adam, sigmoid, BCE),
+  and linear regression (SGD, linear, MSE). The tests compare schema and config,
+  exact per-epoch accuracy and loss within the greater of absolute or relative
+  tolerance `1e-11`. They do not exhaust the full UI control matrix (for example,
+  ReLU, MSE classification and non-default thresholds are not reference cases).
+  The browser uses one seed for model initialization and batch shuffling; Python
+  supports separate seeds.

@@ -5,7 +5,7 @@ GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, an
 
 > **Latest release: v0.3.0 — Interactive Backpropagation** · [Release notes](https://github.com/r3con-ng/GradForge/releases/tag/v0.3.0) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 >
-> **Unreleased:** v0.4.0 is in release preparation and has not been tagged or published. See the [draft release notes](docs/releases/v0.4.0.md) and [unreleased changelog](CHANGELOG.md).
+> **Release candidate:** the source package is versioned v0.4.0 and awaits release approval; no v0.4.0 tag or publication exists. See the [release notes](docs/releases/v0.4.0.md) and [changelog](CHANGELOG.md).
 
 ## Highlights
 - Iterative topological traversal instead of recursive graph walking
@@ -88,7 +88,7 @@ history = run_experiment(
 )
 print(history.losses[-1], history.accuracies[-1])
 ```
-Built-in deterministic datasets are available from `gradforge.datasets` (`xor`, `and_gate`, `or_gate` and `linear_regression`). Run `python examples/training_lab.py` or `python examples/linear_regression.py`, or see the [training lab guide](docs/training-lab.md) for the dataset API, history JSON schema and determinism contract. For live experiments, open `visualizer/index.html` and select the **Training lab** tab: it runs deterministic training entirely in the browser with dataset/model/optimizer controls, progress, metrics and SVG loss/accuracy charts, matching the Python runner's seeded results and schema v1 history. No server or precomputed results are needed.
+Built-in deterministic datasets are available from `gradforge.datasets` (`xor`, `and_gate`, `or_gate` and `linear_regression`). Run `python examples/training_lab.py` or `python examples/linear_regression.py`, or see the [training lab guide](docs/training-lab.md) for the dataset API, history JSON schema and determinism contract. For live experiments, open `visualizer/index.html` and select the **Training lab** tab: it runs deterministic training entirely in the browser with dataset/model/optimizer controls, progress, metrics and SVG loss/accuracy charts, with schema v1 history and numerical parity verified for the selected Python reference configurations in the [training lab guide](docs/training-lab.md). No server or precomputed results are needed.
 
 ## Visualize an actual graph
 Create a JSON graph export:
