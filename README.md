@@ -18,6 +18,7 @@ GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, an
 - Export real computation graphs and versioned forward/backward traces for step-by-step playback
 - Deterministic training-lab runner with loss/accuracy history and JSON export
 - Deterministic educational datasets (XOR/AND/OR gates and linear regression) with reproducible examples
+- Strict, versioned JSON checkpoints for existing MLP and Sequential models
 - Live browser training lab with experiment controls, progress, metrics, and SVG loss/accuracy charts
 - Test suite, training examples, and GitHub Actions CI
 
@@ -71,6 +72,16 @@ loss.backward()
 optimizer.step()
 ```
 Run `python examples/xor.py`.
+
+## Model checkpoints
+
+Save and reload supported width-configured MLP models with
+`gradforge.checkpoint.save(model, path)` and `load(path)`. Checkpoints are
+strict schema-v1 JSON with deterministic parameter order and finite values.
+Run `python examples/checkpoint_xor.py` for a deterministic train/save/reload
+comparison. See the [checkpoint guide](docs/model-checkpoints.md) for the
+schema, validation limits and API. Optimizer state is not saved, so reloading
+does not guarantee identical resumed training.
 
 ## Deterministic training lab
 Record reproducible per-epoch loss and accuracy for charting:
@@ -129,6 +140,7 @@ Browser imports are capped at 2 MB, 500 nodes and 2,000 edges.
 - `gradforge/losses.py` — loss functions
 - `gradforge/datasets.py` — deterministic educational datasets
 - `gradforge/lab.py` — deterministic training runner and history
+- `gradforge/checkpoint.py` — versioned MLP JSON save and reload
 - `visualizer/` — browser-based graph explorer and live training lab
 - `tests/` — unit and optional PyTorch reference tests
 - `examples/` — runnable experiments

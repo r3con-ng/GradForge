@@ -4,7 +4,11 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 
 ## [Unreleased]
 
-No changes recorded.
+### Added
+- Strict schema-v1 JSON model checkpoints for existing `MLP` and
+  width-configured `Sequential` models, with deterministic serialization,
+  bounded validation and atomic file replacement.
+- A checkpoint guide and deterministic XOR train/save/reload/evaluate example.
 
 ## [0.4.0] — release candidate (unpublished)
 
