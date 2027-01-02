@@ -4,9 +4,13 @@ All notable GradForge changes are documented here. Versions follow [Semantic Ver
 
 ## [Unreleased]
 
-No changes recorded.
+### Added
+- Strict schema-v1 JSON model checkpoints for existing `MLP` and
+  width-configured `Sequential` models, with deterministic serialization,
+  bounded validation and atomic file replacement.
+- A checkpoint guide and deterministic XOR train/save/reload/evaluate example.
 
-## [0.4.0] — release candidate (unpublished)
+## [0.4.0] — 2026-12-30 (UTC)
 
 ### Added
 - Deterministic training-lab runner (`gradforge.lab.run_experiment`) with seeded
@@ -53,9 +57,9 @@ No changes recorded.
   verification passed.
 
 ### Release status
-- The feature-complete source package is versioned `0.4.0`. Tag, GitHub release,
-  package publication and manual deployment remain
-  pending owner approval. No release date is assigned until publication.
+- The v0.4.0 GitHub release was published on 2026-12-30 UTC
+  (2026-12-31 IST), at commit `004b79e`. This records GitHub release status
+  only; no package-index publication or deployment is asserted.
 
 ## [0.3.0] - 2026-12-17
 
