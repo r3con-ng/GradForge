@@ -3,9 +3,9 @@
 
 GradForge teaches reverse-mode autodiff, computation graphs, backpropagation, and neural-network training through a compact scalar engine. Inspired by the teaching approach of [Karpathy's Micrograd](https://github.com/karpathy/micrograd), this is an independent implementation with its own code and expanded learning path.
 
-> **Latest release: v0.3.0 — Interactive Backpropagation** · [Release notes](https://github.com/r3con-ng/GradForge/releases/tag/v0.3.0) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+> **Latest release: v0.4.0 — Dataset & Training Lab** · [Release notes](https://github.com/r3con-ng/GradForge/releases/tag/v0.4.0) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 >
-> **Release candidate:** the source package is versioned v0.4.0 and awaits release approval; no v0.4.0 tag or publication exists. See the [release notes](docs/releases/v0.4.0.md) and [changelog](CHANGELOG.md).
+> **Unreleased branch feature:** JSON model checkpoints are under review and are not included in the published v0.4.0 release. The source package version is unchanged pending the next release decision.
 
 ## Highlights
 - Iterative topological traversal instead of recursive graph walking
@@ -73,7 +73,7 @@ optimizer.step()
 ```
 Run `python examples/xor.py`.
 
-## Model checkpoints
+## Model checkpoints (unreleased)
 
 Save and reload supported width-configured MLP models with
 `gradforge.checkpoint.save(model, path)` and `load(path)`. Checkpoints are

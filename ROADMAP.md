@@ -9,12 +9,13 @@ GradForge is an educational scalar automatic-differentiation and neural-network 
 
 - [x] **v0.3.0 — Interactive Backpropagation:** step through forward and backward passes, inspect chain-rule contributions, and control playback.
 
-## Planned
-- [ ] **v0.4.0 — Dataset & Training Lab:** deterministic educational datasets, experiment controls, loss/metric charts, and reproducible training examples.
-  - Unpublished release candidate versioned `0.4.0`; merge, tagging and publication require owner approval. Implemented and verified: deterministic datasets (`gradforge.datasets`), deterministic training runner with seeded mini-batches, loss/accuracy metrics, schema v1 JSON history, reproducible examples, engine correctness fixes, live browser experiment controls, progress/final metrics, and SVG loss/accuracy charts with regression handling and Python-reference parity tests.
+- [x] **v0.4.0 — Dataset & Training Lab:** deterministic educational datasets, experiment controls, loss/metric charts, and reproducible training examples.
+  - Published on GitHub on 2026-12-30 UTC (2026-12-31 IST). Implemented and verified: deterministic datasets (`gradforge.datasets`), deterministic training runner with seeded mini-batches, loss/accuracy metrics, schema v1 JSON history, reproducible examples, engine correctness fixes, live browser experiment controls, progress/final metrics, and SVG loss/accuracy charts with regression handling and Python-reference parity tests.
   - See the [release notes](docs/releases/v0.4.0.md) for the evidence and remaining limitations.
+
+## Planned
 - [ ] **v0.5.0 — Framework Expansion:** carefully selected additional operations, layers, serialization, and developer ergonomics based on user feedback.
-  - A bounded, unapproved proposal is available in [docs/v0.5-framework-expansion-proposal.md](docs/v0.5-framework-expansion-proposal.md).
+  - A bounded, unapproved proposal is available in [docs/v0.5-framework-expansion-proposal.md](docs/v0.5-framework-expansion-proposal.md). Strict JSON model checkpoints are implemented on an unreleased draft branch; the next release version and remaining proposal scope are not approved.
 - [ ] **v1.0.0 — Stable Learning API:** documented stability guarantees, comprehensive examples, compatibility policy, and a mature learning experience.
 
 ## Release criteria
